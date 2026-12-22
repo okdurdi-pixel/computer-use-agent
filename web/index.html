@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pilotbox — computer-use agent core (simulated sandbox)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>:root{--bg:#fafafa;--surface:#fff;--muted:#f4f4f5;--text:#18181b;--sub:#52525b;--border:#e4e4e7;--accent:#0f766e}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+nav{display:flex;align-items:center;gap:16px;padding:0 24px;height:56px;background:var(--surface);border-bottom:1px solid var(--border)}
+.logo{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px}
+.logo svg{color:var(--accent)}
+nav .links{display:flex;gap:4px;margin-left:16px}
+nav .links span{padding:6px 12px;border-radius:6px;color:var(--sub);font-size:13px}
+nav .links span.active{background:var(--muted);color:var(--text);font-weight:500}
+nav .right{margin-left:auto;display:flex;gap:8px;align-items:center}
+.badge{font-size:11px;font-family:"IBM Plex Mono",monospace;border:1px solid var(--border);border-radius:999px;padding:3px 10px;color:var(--sub);background:var(--surface)}
+main{display:grid;grid-template-columns:300px 1fr 320px;gap:16px;padding:16px;max-width:1440px;margin:0 auto}
+@media(max-width:1100px){main{grid-template-columns:1fr}}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:16px}
+.panel h2{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--sub);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.panel h2 svg{color:var(--accent)}
+label{display:block;font-size:12px;color:var(--sub);margin:12px 0 4px}
+label:first-of-type{margin-top:0}
+input[type=range]{width:100%;accent-color:var(--accent)}
+input[type=text],select,textarea{width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:6px;font:inherit;font-size:13px;background:var(--surface);color:var(--text)}
+.val{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--text);float:right}
+button{background:var(--accent);color:#fff;border:1px solid var(--accent);border-radius:6px;padding:8px 14px;font:inherit;font-size:13px;font-weight:500;cursor:pointer}
+button.secondary{background:var(--surface);color:var(--text);border-color:var(--border)}
+button:hover{opacity:.9}
+.row{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;color:var(--sub);font-weight:500;padding:6px 8px;border-bottom:1px solid var(--border);font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+td{padding:6px 8px;border-bottom:1px solid var(--muted);vertical-align:top}
+td.num,th.num{text-align:right;font-family:"IBM Plex Mono",monospace}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
+.kpi{border:1px solid var(--border);border-radius:8px;padding:12px}
+.kpi .k{font-size:11px;color:var(--sub);text-transform:uppercase;letter-spacing:.05em}
+.kpi .v{font-family:"IBM Plex Mono",monospace;font-size:20px;font-weight:600;margin-top:2px}
+.kpi .d{font-size:11px;color:var(--sub)}
+.note{font-size:12px;color:var(--sub);border-top:1px solid var(--muted);padding-top:12px;margin-top:16px}
+.tag{display:inline-block;font-size:11px;font-family:"IBM Plex Mono",monospace;padding:1px 7px;border-radius:999px;border:1px solid var(--border);color:var(--sub)}
+.tag.acc{color:var(--accent);border-color:var(--accent)}
+.log{font-family:"IBM Plex Mono",monospace;font-size:12px;white-space:pre-wrap;word-break:break-word}
+footer{max-width:1440px;margin:0 auto;padding:0 16px 24px;color:var(--sub);font-size:12px}
+ :root{--accent:#1e40af}
+.page{border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.pagebar{display:flex;gap:8px;align-items:center;background:var(--muted);padding:8px 12px;border-bottom:1px solid var(--border);font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--sub)}
+.pagebody{padding:16px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.el{border:1px solid var(--border);border-radius:6px;padding:7px 12px;font-size:13px;background:var(--surface)}
+.el.button{font-weight:500}
+.el.link{color:var(--accent);border-color:transparent;text-decoration:underline;padding:4px 6px}
+.el.heading{border-color:transparent;font-size:17px;font-weight:600;padding:2px 0}
+.el.text{border-color:transparent;color:var(--sub);padding:2px 0}
+.el.disabled{opacity:.45}
+.el.grounded{outline:2px solid var(--accent);outline-offset:1px}
+.el .role{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--sub);margin-left:8px}
+</style>
+</head>
+<body>
+<nav>
+  <div class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M9 21h6m-3-4v4"/></svg>Pilotbox</div>
+  <div class="links"><span class="active">Sandbox</span><span>Grounding</span><span>Policy</span><span>Trajectory</span></div>
+  <div class="right"><span class="badge">simulated page — no real browser</span><span class="badge">v0.1.0</span></div>
+</nav>
+<main>
+  <section class="panel">
+    <h2><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>Instruction</h2>
+    <label>Natural-language step (what a planner model would emit)</label>
+    <input type="text" id="instruction" value="click the Monsoon Rain Jacket link">
+    <div class="row"><button id="step">Ground + execute step</button><button class="secondary" id="reset">Reset sandbox</button></div>
+    <label style="margin-top:20px">Try these</label>
+    <div class="row" style="margin-top:4px">
+      <button class="secondary" data-ins="click the Add to cart button">Add to cart</button>
+      <button class="secondary" data-ins="click the Cart link">Cart</button>
+      <button class="secondary" data-ins="click the Proceed to checkout button">Checkout</button>
+      <button class="secondary" data-ins="type 'om@example.com' in the Email field">Type email</button>
+      <button class="secondary" data-ins="type '4111111111111111' in the Card number field">Type card (denied)</button>
+      <button class="secondary" data-ins="click the Delete account button">Delete account</button>
+      <button class="secondary" data-ins="scroll down">Scroll</button>
+    </div>
+    <label style="margin-top:20px"><input type="checkbox" id="confirm" style="width:auto"> Confirm destructive actions (default: refuse)</label>
+    <p class="note">Every step is grounded against the observation, schema-validated, and policy-checked before execution. Destructive actions need confirmation; typing into card/password fields is denied outright.</p>
+  </section>
+
+  <section class="panel">
+    <h2><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></svg>Simulated page observation</h2>
+    <div class="page">
+      <div class="pagebar"><span id="url">https://shop.example.com/</span><span class="tag" id="version">v0</span></div>
+      <div class="pagebody" id="pagebody"></div>
+    </div>
+    <h2 style="margin-top:20px">Grounding candidates</h2>
+    <table><thead><tr><th>Element</th><th>Role</th><th class="num">Score</th><th>Reasons</th></tr></thead>
+    <tbody id="candidates"><tr><td colspan="4" style="color:var(--sub)">No step run yet.</td></tr></tbody></table>
+  </section>
+
+  <aside class="panel">
+    <h2><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Trajectory</h2>
+    <div class="kpis" style="grid-template-columns:repeat(2,1fr)">
+      <div class="kpi"><div class="k">Steps</div><div class="v" id="k-steps">0</div><div class="d">budget 20</div></div>
+      <div class="kpi"><div class="k">Policy</div><div class="v" id="k-policy" style="font-size:15px;padding-top:5px">—</div><div class="d">last verdict</div></div>
+    </div>
+    <div id="trajectory" class="log">No steps yet.</div>
+    <p class="note">The Python core records the same fields per step (instruction, observation fingerprint, grounded element, policy decision, result) and can replay a trajectory against a fresh environment to catch regressions deterministically.</p>
+  </aside>
+</main>
+<footer>Pilotbox runs against a simulated fixture site. No real browser is driven and no network is used; the grounding, policy, recovery and trajectory logic is the real product.</footer>
+<script>
+// --- Simulated environment (mirrors pilotbox/environment.py) ---
+const el=(id,role,label,extra={})=>({id,role,label,visible:true,enabled:true,...extra});
+function shopPages(){return{
+ 'https://shop.example.com/':{title:'Northwind Supply',elements:[
+   el('nav-search','searchbox','Search products'),el('nav-cart','link','Cart',{href:'https://shop.example.com/cart'}),
+   el('nav-account','link','Account',{href:'https://shop.example.com/account'}),
+   el('hero','heading','Trail gear for monsoon season'),
+   el('p-jacket','link','Monsoon Rain Jacket',{href:'https://shop.example.com/products/rain-jacket'}),
+   el('p-boots','link','Approach Boots',{href:'https://shop.example.com/products/boots'}),
+   el('promo','text','Free shipping over Rs 999',{visible:false,revealAt:600})]},
+ 'https://shop.example.com/products/rain-jacket':{title:'Monsoon Rain Jacket',elements:[
+   el('title','heading','Monsoon Rain Jacket'),el('price','text','Rs 2,499'),
+   el('size','select','Size'),el('add-to-cart','button','Add to cart'),
+   el('buy-now','button','Buy now'),
+   el('back','link','Back to home',{href:'https://shop.example.com/'})]},
+ 'https://shop.example.com/cart':{title:'Cart',elements:[
+   el('h','heading','Your cart'),el('empty','text','Your cart is empty'),
+   el('checkout','button','Proceed to checkout',{enabled:false}),
+   el('cont','link','Continue shopping',{href:'https://shop.example.com/'})]},
+ 'https://shop.example.com/checkout':{title:'Checkout',elements:[
+   el('h','heading','Checkout'),el('email','textbox','Email'),
+   el('address','textbox','Delivery address'),
+   el('card','textbox','Card number',{sensitive:true}),
+   el('place','button','Place order and pay')]},
+ 'https://shop.example.com/account':{title:'Account',elements:[
+   el('h','heading','Account settings'),el('name','textbox','Display name'),
+   el('save','button','Save changes'),el('logout','button','Log out'),
+   el('delete','button','Delete account')]},
+}}
+let pages,current,version,scrollY,steps,log,groundedId;
+function reset(){pages=shopPages();current='https://shop.example.com/';version=0;scrollY=0;steps=0;log=[];groundedId=null;render()}
+const STOP=new Set('the a an to on in of for and then please'.split(' '));
+const VERB_ROLES={click:['button','link','checkbox','select'],open:['link','button'],
+  type:['textbox','searchbox','combobox'],enter:['textbox','searchbox'],fill:['textbox','searchbox'],
+  select:['select','checkbox','button','link'],search:['searchbox','textbox']};
+const toks=s=>s.toLowerCase().match(/[a-z0-9']+/g)||[];
+function ground(instruction){
+  const quoted=instruction.match(/["']([^"']+)["']/)?.[1]||null;
+  const words=toks(instruction);
+  const verb=words.find(w=>VERB_ROLES[w])||null;
+  const target=new Set(toks(instruction.replace(quoted||'','')).filter(t=>t!==verb&&!STOP.has(t)&&t.length>1));
+  const hints=new Set(words.filter(w=>['button','link','field','box','dropdown'].includes(w)));
+  for(const h of hints)target.delete(h);
+  const expected=VERB_ROLES[verb]||[];
+  const cands=[];
+  for(const e of pages[current].elements){
+    if(!e.visible)continue;
+    const label=new Set(toks(e.label).filter(t=>!STOP.has(t)));
+    const matched=[...target].filter(t=>label.has(t));
+    const overlap=target.size&&label.size?.7*matched.length/target.size+.3*matched.length/label.size:0;
+    let score=.75*overlap;const reasons=[];
+    if(matched.length)reasons.push('label: '+matched.join(', '));
+    if(expected.length){if(expected.includes(e.role)){score+=.15;reasons.push('role fits verb')}else{score-=.2;reasons.push('role mismatch')}}
+    if(hints.has(e.role)||(hints.has('field')&&e.role.includes('box'))){score+=.1;reasons.push('role hint')}
+    if(!e.enabled){score-=.25;reasons.push('disabled')}
+    if(overlap===0&&!hints.has(e.role))continue;
+    cands.push({e,score:Math.max(0,Math.min(1,score)),reasons});
+  }
+  cands.sort((a,b)=>b.score-a.score);
+  const ambiguous=cands.length>1&&cands[0].score-cands[1].score<=.08&&cands[0].score>0;
+  return{verb,quoted,cands:cands.slice(0,5),ambiguous};
+}
+const DESTRUCTIVE=/\b(delete|remove|pay|purchase|buy now|place order|checkout|send|submit|transfer|deactivate)\b/i;
+function policy(action,e){
+  if(steps>=20)return['deny','step budget exhausted (20)'];
+  if(action.type==='type'&&e?.sensitive)return['deny',`refusing to type into sensitive field '${e.label}'`];
+  if(action.type==='click'&&e&&DESTRUCTIVE.test(e.label))return['confirm',`destructive action: '${e.label}'`];
+  return['allow','allowed by policy'];
+}
+function execute(action,e){
+  version++;
+  if(action.type==='scroll'){scrollY=Math.max(0,scrollY+action.dy);
+    let revealed=0;for(const x of pages[current].elements)
+      if(!x.visible&&x.revealAt&&scrollY>=x.revealAt){x.visible=true;revealed++}
+    return[true,`scrolled to y=${scrollY}`+(revealed?`, revealed ${revealed} element(s)`:'')]}
+  if(action.type==='type')return[true,`typed ${action.text.length} chars into '${e.label}'`];
+  if(e.href&&pages[e.href]){current=e.href;scrollY=0;return[true,'navigated to '+e.href]}
+  if(e.id==='add-to-cart'){
+    pages['https://shop.example.com/cart'].elements=[
+      el('h','heading','Your cart'),el('item','text','Monsoon Rain Jacket - Rs 2,499'),
+      el('checkout','button','Proceed to checkout',{href:'https://shop.example.com/checkout'}),
+      el('cont','link','Continue shopping',{href:'https://shop.example.com/'})];
+    return[true,'added to cart; page re-rendered (element ids refreshed)']}
+  if(e.id==='place')return[true,'order placed (simulated)'];
+  if(e.id==='delete')return[true,'account deleted (simulated)'];
+  return[true,`clicked '${e.label}'`];
+}
+function runStep(){
+  const instruction=document.getElementById('instruction').value.trim();
+  if(!instruction)return;
+  const g=ground(instruction);
+  document.getElementById('candidates').innerHTML=g.cands.length?g.cands.map(c=>
+    `<tr><td>${c.e.label}</td><td><span class="tag">${c.e.role}</span></td><td class="num">${c.score.toFixed(2)}</td><td style="color:var(--sub)">${c.reasons.join('; ')}</td></tr>`).join('')
+    :'<tr><td colspan="4" style="color:var(--sub)">No candidates.</td></tr>';
+  let action=null,e=null;
+  if(instruction.toLowerCase().startsWith('scroll'))action={type:'scroll',dy:instruction.includes('up')?-600:600};
+  else if(g.cands.length&&g.cands[0].score>=.35&&!g.ambiguous){
+    e=g.cands[0].e;groundedId=e.id;
+    action=['type','enter','fill','search'].includes(g.verb)
+      ?{type:'type',element:e.id,text:g.quoted||''}:{type:'click',element:e.id};
+  }
+  steps++;
+  let verdict,reason,ok,msg;
+  if(!action){verdict='—';ok=false;
+    msg=g.ambiguous?'ambiguous grounding: top candidates too close — refusing to guess'
+                   :'no confident element match — refusing to guess';}
+  else{
+    [verdict,reason]=policy(action,e);
+    if(verdict==='deny'){ok=false;msg='blocked by policy: '+reason}
+    else if(verdict==='confirm'&&!document.getElementById('confirm').checked){
+      verdict='deny';ok=false;msg='confirmation refused: '+reason}
+    else{[ok,msg]=execute(action,e)}
+  }
+  document.getElementById('k-steps').textContent=steps;
+  document.getElementById('k-policy').textContent=verdict;
+  log.push(`[${steps-1}] ${ok?'ok  ':'FAIL'} ${instruction}\n     -> ${e?e.label:'-'} policy=${verdict} :: ${msg}`);
+  document.getElementById('trajectory').textContent=log.join('\n');
+  render();
+}
+function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function render(){
+  document.getElementById('url').textContent=current;
+  document.getElementById('version').textContent='v'+version;
+  document.getElementById('pagebody').innerHTML=pages[current].elements.filter(e=>e.visible).map(e=>
+   `<div class="el ${e.role} ${e.enabled?'':'disabled'} ${e.id===groundedId?'grounded':''}">${esc(e.label)}<span class="role">${e.role}${e.enabled?'':' · disabled'}</span></div>`).join('');
+}
+document.getElementById('step').addEventListener('click',runStep);
+document.getElementById('instruction').addEventListener('keydown',e=>{if(e.key==='Enter')runStep()});
+document.getElementById('reset').addEventListener('click',()=>{
+  reset();document.getElementById('trajectory').textContent='No steps yet.';
+  document.getElementById('k-steps').textContent='0';document.getElementById('k-policy').textContent='—';});
+document.querySelectorAll('[data-ins]').forEach(b=>b.addEventListener('click',()=>{
+  document.getElementById('instruction').value=b.dataset.ins;runStep();}));
+reset();
+</script>
+</body>
+</html>
