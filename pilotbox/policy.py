@@ -13,7 +13,7 @@ Every action an agent proposes passes two gates before execution:
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from enum import Enum
 from urllib.parse import urlparse
 
@@ -37,7 +37,7 @@ class Action:
     dy: int | None = None
     reason: str = ""
 
-    def validate(self) -> "Action":
+    def validate(self) -> Action:
         if self.type not in ACTION_TYPES:
             raise SchemaError(f"unknown action type {self.type!r}; expected one of {ACTION_TYPES}")
         if self.type == "click" and not self.element_id:
@@ -67,7 +67,7 @@ class Action:
         return self
 
     @classmethod
-    def from_dict(cls, data: dict) -> "Action":
+    def from_dict(cls, data: dict) -> Action:
         if not isinstance(data, dict):
             raise SchemaError("action must be an object")
         unknown = set(data) - {"type", "element_id", "text", "url", "dy", "reason"}

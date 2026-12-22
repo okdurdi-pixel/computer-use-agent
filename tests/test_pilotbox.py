@@ -12,7 +12,7 @@ from pilotbox import (
     parse_instruction,
     replay,
 )
-from pilotbox.environment import Element, Observation, Page, SimulatedEnvironment
+from pilotbox.environment import Element, Page, SimulatedEnvironment
 
 
 def shop_agent(confirm=None, **policy_kw):

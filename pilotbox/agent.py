@@ -10,8 +10,9 @@ a real browser adapter; both are labelled substitutions, not hidden claims.
 from __future__ import annotations
 
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Callable, Protocol
+from typing import Protocol
 
 from .environment import Observation, SimulatedEnvironment
 from .grounding import GroundingResult, ground, parse_instruction
